@@ -1,5 +1,5 @@
 import {
-  getMovies, getMovie, searchMovies, getTop10, getSeasons, getRecommendations
+  getMovies, getMovie, getMovieBySlug, searchMovies, getTop10, getSeasons, getRecommendations
 } from '../controllers/movies.controller.js'
 import { movieQuerySchema, searchQuerySchema } from '../schemas/movie.schema.js'
 
@@ -26,6 +26,11 @@ export default async function movieRoutes(fastify) {
   fastify.get('/:id', {
     onRequest: [fastify.optionalAuth]
   }, getMovie)
+
+  // GET /api/movies/slug/:slug
+  fastify.get('/slug/:slug', {
+    onRequest: [fastify.optionalAuth]
+  }, getMovieBySlug)
 
   // GET /api/movies/:id/seasons
   fastify.get('/:id/seasons', getSeasons)

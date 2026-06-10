@@ -42,6 +42,7 @@ export const client: AxiosInstance = axios.create({
 
 client.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    // Try to get token from localStorage (managed by getToken which is used by authStore)
     const token = getToken()
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`

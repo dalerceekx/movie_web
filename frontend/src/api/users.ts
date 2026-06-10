@@ -8,23 +8,21 @@ export const usersApi = {
   },
 
   async updateProfile(payload: UpdateProfilePayload): Promise<User> {
-    const { data } = await client.put<User>('/users/profile', payload)
+    const { data } = await client.patch<User>('/users/profile', payload)
     return data
   },
 
   async getFavorites(): Promise<FavoriteMovie[]> {
-    const { data } = await client.get<FavoriteMovie[] | { favorites: FavoriteMovie[] }>(
-      '/users/favorites'
-    )
-    return Array.isArray(data) ? data : data.favorites
+    const { data } = await client.get<any>('/users/favorites')
+    return Array.isArray(data) ? data : data.data || []
   },
 
-  async addToFavorites(movieId: number): Promise<void> {
-    await client.post('/users/favorites', { movieId })
+  async addToFavorites(movieId: string | number): Promise<void> {
+    await client.post('/users/favorites/toggle', { movie_id: movieId })
   },
 
-  async removeFromFavorites(movieId: number): Promise<void> {
-    await client.delete(`/users/favorites/${movieId}`)
+  async removeFromFavorites(movieId: string | number): Promise<void> {
+    await client.post('/users/favorites/toggle', { movie_id: movieId })
   },
 
   async getHistory(): Promise<HistoryEntry[]> {
@@ -34,8 +32,8 @@ export const usersApi = {
     return Array.isArray(data) ? data : data.history
   },
 
-  async addToHistory(movieId: number, progress: number, duration: number): Promise<void> {
-    await client.post('/users/history', { movieId, progress, duration })
+  async addToHistory(movieId: string | number, progress: number, duration: number): Promise<void> {
+    await client.post('/users/history', { movie_id: movieId, current_time: Math.floor(progress) })
   },
 
   async clearHistory(): Promise<void> {
