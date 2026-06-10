@@ -112,6 +112,8 @@ export async function updateHistory(request, reply) {
       ON CONFLICT (user_id, episode_id)
       DO UPDATE SET current_time=$3, updated_at=NOW()
     `, [user_id, episode_id, current_time])
+  } else {
+    return reply.code(400).send({ error: 'movie_id yoki episode_id kerak' })
   }
 
   return reply.send({ ok: true })

@@ -35,7 +35,6 @@ export const moviesApi = {
   },
 
   async getBySlug(slug: string): Promise<Movie> {
-    // Aslida backendda /slug/:slug bo'lmasa xato bo'ladi, lekin ko'ramiz
     const { data } = await client.get<any>(`/movies/slug/${slug}`)
     return mapMovie(data)
   },

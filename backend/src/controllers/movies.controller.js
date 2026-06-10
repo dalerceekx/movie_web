@@ -154,6 +154,50 @@ export async function getTop10(request, reply) {
   return reply.send(rows)
 }
 
+// ─── GET SINGLE MOVIE BY SLUG ──────────────────────────────────────────────
+export async function getMovieBySlug(request, reply) {
+  const { db } = request.server
+  const { slug } = request.params
+
+  const { rows } = await db.query(`
+    SELECT m.*,
+           co.name AS country_name,
+           COALESCE(
+             json_agg(DISTINCT jsonb_build_object('id', cat.id, 'name', cat.name))
+             FILTER (WHERE cat.id IS NOT NULL), '[]'
+           ) AS categories,
+           COALESCE(
+             json_agg(DISTINCT jsonb_build_object(
+               'quality', vs.quality, 'hls_url', vs.hls_url
+             )) FILTER (WHERE vs.id IS NOT NULL), '[]'
+           ) AS sources
+    FROM movies m
+    LEFT JOIN countries co ON co.id = m.country_id
+    LEFT JOIN movie_categories mc ON mc.movie_id = m.id
+    LEFT JOIN categories cat ON cat.id = mc.category_id
+    LEFT JOIN video_sources vs ON vs.movie_id = m.id
+    WHERE m.slug = $1 AND m.is_published = TRUE
+    GROUP BY m.id, co.name
+  `, [slug])
+
+  if (rows.length === 0) {
+    return reply.code(404).send({ error: 'Film topilmadi' })
+  }
+
+  const movie = rows[0]
+  if (movie.is_premium) {
+    const user = request.user
+    const hasPremium = user?.premium_until && new Date(user.premium_until) > new Date()
+    if (!hasPremium && user?.role !== 'admin') {
+      movie.sources = []
+    }
+  }
+
+  await db.query('UPDATE movies SET views = views + 1 WHERE id = $1', [movie.id])
+
+  return reply.send(movie)
+}
+
 // ─── GET SEASONS (series) ──────────────────────────────────────────────────
 export async function getSeasons(request, reply) {
   const { db } = request.server
@@ -226,14 +270,31 @@ export async function getRecommendations(request, reply) {
   if (rows.length < limit) {
     const needed = limit - rows.length
     const existingIds = rows.map(r => r.id)
-    const { rows: moreRows } = await db.query(`
-      SELECT id, title, poster, type, release_year, views, imdb_rating
-      FROM movies
-      WHERE is_published = TRUE
-        ${existingIds.length > 0 ? 'AND id != ALL($1)' : ''}
-      ORDER BY views DESC
-      LIMIT $2
-    `, existingIds.length > 0 ? [existingIds, needed] : [needed])
+
+    let moreRowsQuery
+    let moreRowsParams
+
+    if (existingIds.length > 0) {
+      moreRowsQuery = `
+        SELECT id, title, poster, type, release_year, views, imdb_rating
+        FROM movies
+        WHERE is_published = TRUE AND id != ALL($1)
+        ORDER BY views DESC
+        LIMIT $2
+      `
+      moreRowsParams = [existingIds, needed]
+    } else {
+      moreRowsQuery = `
+        SELECT id, title, poster, type, release_year, views, imdb_rating
+        FROM movies
+        WHERE is_published = TRUE
+        ORDER BY views DESC
+        LIMIT $1
+      `
+      moreRowsParams = [needed]
+    }
+
+    const { rows: moreRows } = await db.query(moreRowsQuery, moreRowsParams)
     
     return reply.send([...rows, ...moreRows])
   }
