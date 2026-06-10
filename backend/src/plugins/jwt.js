@@ -38,6 +38,9 @@ export const jwtPlugin = fp(async (fastify) => {
         return reply.code(403).send({ error: 'Premium kerak', message: 'Bu kontent faqat premium foydalanuvchilar uchun' })
       }
     } catch (err) {
+      if (err.statusCode === 401) {
+        return reply.code(401).send({ error: 'Unauthorized', message: 'Token yaroqsiz yoki muddati o\'tgan' })
+      }
       return reply.code(401).send({ error: 'Unauthorized' })
     }
   })

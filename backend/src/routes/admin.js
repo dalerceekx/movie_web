@@ -21,6 +21,10 @@ export default async function adminRoutes(fastify) {
 
   fastify.patch('/users/:id/ban', {
     schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      },
       body: {
         type: 'object',
         required: ['banned'],
@@ -32,6 +36,10 @@ export default async function adminRoutes(fastify) {
 
   fastify.patch('/users/:id/premium', {
     schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      },
       body: {
         type: 'object',
         properties: { days: { type: 'integer', minimum: 1, maximum: 365, default: 30 } },
@@ -42,6 +50,10 @@ export default async function adminRoutes(fastify) {
 
   fastify.patch('/users/:id/role', {
     schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      },
       body: {
         type: 'object',
         required: ['role'],
@@ -53,18 +65,65 @@ export default async function adminRoutes(fastify) {
 
   // ─── Movies CRUD ───────────────────────────────────────────────────
   fastify.post('/movies', { schema: createMovieSchema }, createMovie)
-  fastify.patch('/movies/:id', { schema: updateMovieSchema }, updateMovie)
-  fastify.delete('/movies/:id', deleteMovie)
+  fastify.patch('/movies/:id', {
+    schema: {
+      ...updateMovieSchema,
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, updateMovie)
+  fastify.delete('/movies/:id', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, deleteMovie)
 
   // ─── Video Sources ─────────────────────────────────────────────────
-  fastify.post('/movies/:id/sources', { schema: addSourceSchema }, addMovieSource)
+  fastify.post('/movies/:id/sources', {
+    schema: {
+      ...addSourceSchema,
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, addMovieSource)
 
   // ─── Seasons & Episodes ────────────────────────────────────────────
-  fastify.post('/movies/:id/seasons', { schema: addSeasonSchema }, addSeason)
-  fastify.post('/seasons/:season_id/episodes', { schema: addEpisodeSchema }, addEpisode)
+  fastify.post('/movies/:id/seasons', {
+    schema: {
+      ...addSeasonSchema,
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, addSeason)
+  fastify.post('/seasons/:season_id/episodes', {
+    schema: {
+      ...addEpisodeSchema,
+      params: {
+        type: 'object',
+        properties: { season_id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, addEpisode)
 
   // ─── Episode Sources ───────────────────────────────────────────────
-  fastify.post('/episodes/:episode_id/sources', { schema: addSourceSchema }, addEpisodeSource)
+  fastify.post('/episodes/:episode_id/sources', {
+    schema: {
+      ...addSourceSchema,
+      params: {
+        type: 'object',
+        properties: { episode_id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, addEpisodeSource)
 
   // ─── Categories CRUD ───────────────────────────────────────────────
   fastify.post('/categories', {
@@ -83,6 +142,10 @@ export default async function adminRoutes(fastify) {
 
   fastify.patch('/categories/:id', {
     schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'integer' } }
+      },
       body: {
         type: 'object',
         properties: {
@@ -94,7 +157,14 @@ export default async function adminRoutes(fastify) {
     }
   }, updateCategory)
 
-  fastify.delete('/categories/:id', deleteCategory)
+  fastify.delete('/categories/:id', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'integer' } }
+      }
+    }
+  }, deleteCategory)
 
   // ─── Countries CRUD ────────────────────────────────────────────────
   fastify.post('/countries', {

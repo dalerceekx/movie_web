@@ -1,5 +1,6 @@
 import Fastify from 'fastify'
 import dotenv from 'dotenv'
+import ajvFormats from 'ajv-formats'
 
 dotenv.config()
 
@@ -29,6 +30,14 @@ const app = Fastify({
         options: { colorize: true }
       }
     })
+  },
+  ajv: {
+    customOptions: {
+      formats: {
+        uuid: true
+      }
+    },
+    plugins: [ajvFormats]
   }
 })
 
@@ -36,10 +45,14 @@ const app = Fastify({
 app.setErrorHandler((error, request, reply) => {
   // Fastify validation errors
   if (error.validation) {
+    const details = error.validation.map(err => ({
+      field: err.instancePath.replace('/', '') || err.params.missingProperty || 'unknown',
+      message: err.message
+    }))
     return reply.code(400).send({
       error: 'Validation Error',
       message: 'So\'rov ma\'lumotlari noto\'g\'ri',
-      details: error.validation
+      details
     })
   }
 

@@ -24,9 +24,22 @@ export default async function movieRoutes(fastify) {
 
   // GET /api/movies/:id
   fastify.get('/:id', {
-    onRequest: [fastify.optionalAuth]
+    onRequest: [fastify.optionalAuth],
+    schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
   }, getMovie)
 
   // GET /api/movies/:id/seasons
-  fastify.get('/:id/seasons', getSeasons)
+  fastify.get('/:id/seasons', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, getSeasons)
 }

@@ -31,9 +31,33 @@ export default async function userRoutes(fastify) {
 
   // ─── Playlists ──────────────────────────────────────────────────────
   fastify.get('/playlists', getPlaylists)
-  fastify.get('/playlists/:id', getPlaylistDetail)
+  fastify.get('/playlists/:id', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, getPlaylistDetail)
   fastify.post('/playlists', { schema: createPlaylistSchema }, createPlaylist)
-  fastify.delete('/playlists/:id', deletePlaylist)
+  fastify.delete('/playlists/:id', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', format: 'uuid' } }
+      }
+    }
+  }, deletePlaylist)
   fastify.post('/playlists/add', { schema: addToPlaylistSchema }, addToPlaylist)
-  fastify.delete('/playlists/:id/movies/:movieId', removeFromPlaylist)
+  fastify.delete('/playlists/:id/movies/:movieId', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: {
+          id:      { type: 'string', format: 'uuid' },
+          movieId: { type: 'string', format: 'uuid' }
+        }
+      }
+    }
+  }, removeFromPlaylist)
 }
