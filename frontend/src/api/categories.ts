@@ -21,7 +21,7 @@ export const categoriesApi = {
     id: number,
     payload: Partial<{ name: string; description?: string; icon?: string }>
   ): Promise<Category> {
-    const { data } = await client.put<Category>(`/admin/categories/${id}`, payload)
+    const { data } = await client.patch<Category>(`/admin/categories/${id}`, payload)
     return data
   },
 

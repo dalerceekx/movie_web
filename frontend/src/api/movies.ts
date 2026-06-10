@@ -101,7 +101,7 @@ export const moviesApi = {
   },
 
   async update(id: number | string, payload: UpdateMoviePayload): Promise<Movie> {
-    const { data } = await client.put<any>(`/admin/movies/${id}`, payload)
+    const { data } = await client.patch<any>(`/admin/movies/${id}`, payload)
     return mapMovie(data)
   },
 

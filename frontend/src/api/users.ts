@@ -8,7 +8,7 @@ export const usersApi = {
   },
 
   async updateProfile(payload: UpdateProfilePayload): Promise<User> {
-    const { data } = await client.put<User>('/users/profile', payload)
+    const { data } = await client.patch<User>('/users/profile', payload)
     return data
   },
 
