@@ -5,46 +5,48 @@ export default async function streamRoutes(fastify) {
   // GET /api/stream/signed-url?movie_id=...&quality=1080p
   // Video URL ni signed qilish - unauthorized tarqatishga qarshi
   fastify.get('/signed-url', {
-    onRequest: [fastify.authenticate]
-  }, async (request, reply) => {
-    const { db } = request.server
-    const { movie_id, episode_id, quality = '720p' } = request.query
-
-    // Premium tekshiruvi
-    if (movie_id) {
-      const { rows: movieRows } = await db.query(
-        'SELECT is_premium FROM movies WHERE id=$1',
-        [movie_id]
-      )
-      if (movieRows.length && movieRows[0].is_premium) {
-        const isPremium = request.user.premium_until &&
-                          new Date(request.user.premium_until) > new Date()
-        if (!isPremium && request.user.role !== 'admin') {
-          return reply.code(403).send({
-            error: 'Premium kerak',
-            message: 'Bu kontent faqat premium foydalanuvchilar uchun'
-          })
+    onRequest: [fastify.authenticate],
+    schema: {
+      querystring: {
+        type: 'object',
+        anyOf: [
+          { required: ['movie_id'] },
+          { required: ['episode_id'] }
+        ],
+        properties: {
+          movie_id:   { type: 'string', format: 'uuid' },
+          episode_id: { type: 'string', format: 'uuid' },
+          quality:    { type: 'string', enum: ['480p', '720p', '1080p', '4k'], default: '720p' }
         }
       }
     }
+  }, async (request, reply) => {
+    const { db } = request.server
+    const { movie_id, episode_id, quality } = request.query
 
-    // Episode uchun ham premium tekshiruv (season -> movie orqali)
-    if (episode_id) {
-      const { rows: epRows } = await db.query(`
+    // Premium tekshiruvi
+    let isPremiumContent = false
+    if (movie_id) {
+      const { rows } = await db.query('SELECT is_premium FROM movies WHERE id=$1', [movie_id])
+      if (rows.length) isPremiumContent = rows[0].is_premium
+    } else if (episode_id) {
+      const { rows } = await db.query(`
         SELECT m.is_premium FROM episodes e
         JOIN seasons s ON s.id = e.season_id
         JOIN movies m ON m.id = s.movie_id
         WHERE e.id = $1
       `, [episode_id])
-      if (epRows.length && epRows[0].is_premium) {
-        const isPremium = request.user.premium_until &&
-                          new Date(request.user.premium_until) > new Date()
-        if (!isPremium && request.user.role !== 'admin') {
-          return reply.code(403).send({
-            error: 'Premium kerak',
-            message: 'Bu kontent faqat premium foydalanuvchilar uchun'
-          })
-        }
+      if (rows.length) isPremiumContent = rows[0].is_premium
+    }
+
+    if (isPremiumContent) {
+      const isPremiumUser = request.user.premium_until &&
+                            new Date(request.user.premium_until) > new Date()
+      if (!isPremiumUser && request.user.role !== 'admin') {
+        return reply.code(403).send({
+          error: 'Premium kerak',
+          message: 'Bu kontent faqat premium foydalanuvchilar uchun'
+        })
       }
     }
 

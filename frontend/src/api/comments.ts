@@ -28,7 +28,7 @@ export const commentsApi = {
     commentId: number,
     payload: UpdateCommentPayload
   ): Promise<Comment> {
-    const { data } = await client.put<Comment>(`/movies/${movieId}/comments/${commentId}`, payload)
+    const { data } = await client.patch<Comment>(`/movies/${movieId}/comments/${commentId}`, payload)
     return data
   },
 

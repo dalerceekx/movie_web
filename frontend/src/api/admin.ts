@@ -10,7 +10,7 @@ export const adminApi = {
   },
 
   async updateUser(id: number, payload: Partial<User> & { role?: 'user' | 'admin' }): Promise<User> {
-    const { data } = await client.put<User>(`/admin/users/${id}`, payload)
+    const { data } = await client.patch<User>(`/admin/users/${id}`, payload)
     return data
   },
 
